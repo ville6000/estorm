@@ -208,7 +208,10 @@ function serve(files: string[], port: number, options: SvgOptions): Promise<numb
   const server = createServer((req, res) => {
     // Routes on the path alone: bookmarks and extensions may add a query.
     const path = new URL(req.url ?? '/', 'http://localhost').pathname;
-    if (path === '/') {
+    // A page whose own domain was pointed at 127.0.0.1 (DNS rebinding) could read the board; it sends its own name.
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Open the preview at localhost');
+    } else if (path === '/') {
       const page = readText(fileURLToPath(PREVIEW_PAGE));
       if ('reason' in page) {
         res
