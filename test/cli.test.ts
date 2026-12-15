@@ -2,6 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { get } from 'node:http';
 import { createServer } from 'node:net';
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -229,6 +230,20 @@ describe('cli', () => {
         theme: 'auto',
         legend: true,
       });
+    }));
+
+  it('serves only requests for localhost, not for a domain pointed at it', () =>
+    serving(async (port) => {
+      const status = (host: string) =>
+        new Promise<number | undefined>((resolve, reject) =>
+          get({ host: '127.0.0.1', port, path: '/board', headers: { host } }, (res) =>
+            resolve(res.resume().statusCode),
+          ).on('error', reject),
+        );
+      expect(await status(`localhost:${port}`)).toBe(200);
+      expect(await status(`127.0.0.1:${port}`)).toBe(200);
+      expect(await status(`attacker.example:${port}`)).toBe(403);
+      expect(await status(`localhost.attacker.example:${port}`)).toBe(403);
     }));
 
   it('ignores the query string when serving', () =>
