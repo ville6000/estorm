@@ -85,13 +85,6 @@ function zoomTo(scale: number): void {
   view.place(scale, view.boardAt(x, y), x, y);
 }
 
-/** The next zoom level in DIRECTION, never the wrong way from below the lowest level. */
-function step(direction: 1 | -1): number {
-  const now = currentScale();
-  const next = zoomStep(now, direction);
-  return direction > 0 ? Math.max(now, next) : Math.min(now, next);
-}
-
 /** Fits the section whose name is LABEL into the pane. */
 function fitSection(label: Element): void {
   const svg = svgElement();
@@ -114,8 +107,8 @@ function fitSection(label: Element): void {
   board.scrollTop = ((section.top - origin.top) / scale) * zoom;
 }
 
-zoomIn.addEventListener('click', () => zoomTo(step(1)));
-zoomOut.addEventListener('click', () => zoomTo(step(-1)));
+zoomIn.addEventListener('click', () => zoomTo(zoomStep(currentScale(), 1)));
+zoomOut.addEventListener('click', () => zoomTo(zoomStep(currentScale(), -1)));
 zoomLabel.addEventListener('click', () => zoomTo(1));
 fit.addEventListener('click', () => {
   zoom = 'fit';
