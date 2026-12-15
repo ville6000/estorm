@@ -59,6 +59,12 @@ describe('zoom', () => {
     expect(zoomStep(5, -1)).toBe(3);
   });
 
+  it('never zooms the wrong way from below the lowest level', () => {
+    expect(zoomStep(0.1, -1)).toBe(0.1);
+    expect(zoomStep(0.2, -1)).toBe(0.2);
+    expect(zoomStep(0.1, 1)).toBeGreaterThan(0.1);
+  });
+
   it('fits the width, between 10% and 200%', () => {
     expect(zoomToFit(500, 1000)).toBe(0.5);
     expect(zoomToFit(5000, 100)).toBe(2);

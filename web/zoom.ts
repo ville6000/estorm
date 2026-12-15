@@ -10,10 +10,14 @@ export function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
 
-/** The zoom STEP levels from ZOOM: +1 is the next level up, -1 the next down. */
+/**
+ * The zoom STEP levels from ZOOM: +1 is the next level up, -1 the next down.
+ * Never the wrong way: below the lowest level, as after fitting a big board, -1 stays put.
+ */
 export function zoomStep(zoom: number, step: number): number {
   const i = ZOOMS.findIndex((z) => z >= zoom - 1e-6);
-  return ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (i === -1 ? ZOOMS.length - 1 : i) + step))]!;
+  const next = ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (i === -1 ? ZOOMS.length - 1 : i) + step))]!;
+  return step > 0 ? Math.max(zoom, next) : Math.min(zoom, next);
 }
 
 /** The zoom that fits a board WIDTH wide into AVAILABLE pixels, between 10% and 200%. */
