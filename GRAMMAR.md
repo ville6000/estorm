@@ -191,6 +191,9 @@ Whitespace around `->` is ignored. Item text is trimmed and may contain spaces.
 - Flows, schedules, events, `when` and sections start at column 0.
 - An `after` line follows the same rules as `then`.
 - A `then` line must be exactly one level deeper than its parent.
+- A `then` or `after` never reaches back past a section header: its parent
+  is in the same section. To react to an event from another section, use
+  `when`.
 
 ## Grammar (EBNF)
 
