@@ -120,4 +120,11 @@ describe('long lines', () => {
     expect(new Set(l.stickies.map((s) => s.y)).size).toBe(1);
     expect(() => svg(l)).not.toThrow();
   });
+
+  it('draws a timeline of 100,000 events in a row, and of 20,000 flows in one section', () => {
+    const run = timeline(parse(Array.from({ length: 100_000 }, (_, i) => `Event${i}Happened`).join('\n')));
+    expect(new Set(run.stickies.map((s) => s.x)).size).toBe(100_000);
+    const flows = Array.from({ length: 20_000 }, (_, i) => `U: Do ${i} -> Thing${i}Done`).join('\n');
+    expect(() => svg(timeline(parse(flows)))).not.toThrow();
+  });
 });
