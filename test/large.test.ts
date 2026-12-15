@@ -106,6 +106,7 @@ describe('long lines', () => {
   it.each([
     ['a section', `== ${' '.repeat(50_000)}x`],
     ['an after', `A: Do -> Done\n  after ${'a '.repeat(50_000)}`],
+    ['an after with a long run of spaces', `A: Do -> Done\n  after 1${' '.repeat(100_000)}x`],
     ['a schedule', `every ${'a '.repeat(50_000)}: Do -> Done`],
     ['a chain', `A: Do${' -> (X)'.repeat(20_000)} -> Done`],
   ])('parses %s in well under a second', (_, line) => {
