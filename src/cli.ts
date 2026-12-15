@@ -40,7 +40,8 @@ class UsageError extends Error {}
 
 type Result = { out: string } | { error: string };
 
-const READ_ERRORS: Record<string, string> = {
+/** Why a file can't be read or written, by error code. */
+const FILE_ERRORS: Record<string, string> = {
   ENOENT: 'no such file',
   EISDIR: 'is a directory',
   EACCES: 'permission denied',
@@ -52,7 +53,7 @@ function readText(file: string): { text: string } | { reason: string } {
     return { text: readFileSync(file, 'utf8') };
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
-    return { reason: READ_ERRORS[code ?? ''] ?? 'cannot read file' };
+    return { reason: FILE_ERRORS[code ?? ''] ?? 'cannot read file' };
   }
 }
 
@@ -147,8 +148,15 @@ function renderFiles(files: string[], out: string | undefined, timeline: boolean
       process.stdout.write(result.out);
     } else {
       const target = out ?? svgPath(file, timeline ? '.timeline.svg' : '.svg');
-      writeFileSync(target, result.out);
-      console.error(`wrote ${target}`);
+      try {
+        writeFileSync(target, result.out);
+        console.error(`wrote ${target}`);
+      } catch (e) {
+        // Reported like a file that can't be read, and the other files still render.
+        const code = (e as NodeJS.ErrnoException).code;
+        console.error(`${target}: ${FILE_ERRORS[code ?? ''] ?? 'cannot write file'}`);
+        failed++;
+      }
     }
   }
   return failed ? 1 : 0;

@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { get } from 'node:http';
@@ -48,6 +48,16 @@ describe('cli', () => {
     const { status, stderr } = run('render', fixture('A: Do -> Done'), '--theme', 'sepia');
     expect(status).toBe(2);
     expect(stderr).toContain('invalid theme: sepia');
+  });
+
+  it('reports an output it cannot write, and renders the other files', () => {
+    const blocked = fixture('A: Do -> Done');
+    mkdirSync(blocked.replace(/\.estorm$/, '.svg'));
+    const other = fixture('B: Go -> Gone');
+    const { status, stderr } = run('render', blocked, other);
+    expect(status).toBe(1);
+    expect(stderr).toContain(`${blocked.replace(/\.estorm$/, '.svg')}: is a directory`);
+    expect(readFileSync(other.replace(/\.estorm$/, '.svg'), 'utf8')).toMatch(/^<svg/);
   });
 
   it('renders the timeline next to the input', () => {
