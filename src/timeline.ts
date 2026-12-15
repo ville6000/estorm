@@ -116,16 +116,28 @@ function backEdges({ nodes, edges }: Graph): Set<Edge> {
   for (const e of edges) out.set(e.from, [...(out.get(e.from) ?? []), e]);
   const back = new Set<Edge>();
   const state = new Map<string, 'open' | 'done'>();
-  const visit = (n: string) => {
-    state.set(n, 'open');
-    for (const e of out.get(n) ?? []) {
+  // A stack of [node, index of its next edge], not recursion: each flow of a section links to the next,
+  // so a long section is a path as deep as it has flows, which overflows the call stack.
+  for (const root of nodes.keys()) {
+    if (state.has(root)) continue;
+    state.set(root, 'open');
+    const stack: [string, number][] = [[root, 0]];
+    while (stack.length) {
+      const top = stack.at(-1)!;
+      const e = out.get(top[0])?.[top[1]++];
+      if (!e) {
+        state.set(top[0], 'done');
+        stack.pop();
+        continue;
+      }
       const s = state.get(e.to);
       if (s === 'open') back.add(e);
-      else if (s === undefined) visit(e.to);
+      else if (s === undefined) {
+        state.set(e.to, 'open');
+        stack.push([e.to, 0]);
+      }
     }
-    state.set(n, 'done');
-  };
-  for (const n of nodes.keys()) if (!state.has(n)) visit(n);
+  }
   return back;
 }
 
