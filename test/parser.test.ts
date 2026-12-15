@@ -271,6 +271,17 @@ describe('parse', () => {
       expect(after2).not.toHaveProperty('unless');
     });
 
+    it('takes any spaces around unless, and the first unless', () => {
+      const after = (line: string) => {
+        const board = parse(lines('Gone', 'X unless Gone', 'A: Do -> Done', line, '    then B -> BDone'));
+        const flow = board.find((i) => i.type === 'flow') as Flow;
+        const { reactions: _, ...rest } = flow.reactions[0] as After;
+        return rest;
+      };
+      expect(after('  after 30  days   unless  Gone')).toMatchObject({ duration: '30  days', unless: 'Gone' });
+      expect(after('  after 1 day unless X unless Gone')).toMatchObject({ duration: '1 day', unless: 'X unless Gone' });
+    });
+
     it('allows after under when', () => {
       const [, when] = parse(lines('A: Do -> Done', 'when Done', '  after 2 days', '    then B -> BDone')) as [
         Flow,

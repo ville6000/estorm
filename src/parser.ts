@@ -243,7 +243,8 @@ function classify(n: number, raw: string): Stmt | null {
     if (twice !== undefined) fail(n, `'when' names ${twice} twice`, 'duplicate-event');
     return { ...base, type: 'when', events };
   }
-  if ((m = text.match(/^after\s+(.+?)(?:\s+unless\s+(.+))?$/))) {
+  // (?<!\s): `unless` is looked for only where a run of spaces starts, else long runs backtrack quadratically.
+  if ((m = text.match(/^after\s+(.+?)(?:(?<!\s)\s+unless\s+(.+))?$/))) {
     const unless = m[2]?.trim();
     if (unless !== undefined) checkEventName(n, 'unless', unless);
     return {
