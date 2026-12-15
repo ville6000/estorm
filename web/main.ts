@@ -332,8 +332,11 @@ document.addEventListener('keydown', (e) => {
 Vim.defineEx('write', 'w', () => void save());
 Vim.defineEx('saveas', 'sav', () => void saveAs());
 
+// Changes the draft keeps are safe, unless they belong in a file. Every tab saves to the one draft,
+// so another tab may have replaced this one's, and blocked storage keeps none.
 window.addEventListener('beforeunload', (e) => {
-  if (sourceText() !== state.saved && state.handle) e.preventDefault();
+  const text = sourceText();
+  if (text !== state.saved && (state.handle || prefs.loadDraft()?.text !== text)) e.preventDefault();
 });
 window.addEventListener('hashchange', () => void openShared());
 
