@@ -277,8 +277,9 @@ function classify(n: number, raw: string): Stmt | null {
 /** A step while collecting: a flow, when, after or reaction, flat. */
 type Flat = (Flow | Event | When | After | Reaction) & { level: number };
 
-function checkLevel(steps: Flat[], { type, level, line }: Stmt): void {
-  const prev = steps.at(-1)?.level;
+function checkLevel(acc: Acc, { type, level, line }: Stmt): void {
+  // The parent is in the current section: a header ends the steps above it.
+  const prev = acc.current === null ? undefined : acc.steps[acc.current]!.level;
   switch (type) {
     case 'flow':
       if (level > 0) fail(line, 'flow must not be indented', 'indented-top-level');
@@ -359,14 +360,14 @@ function collect(acc: Acc, stmt: Stmt): Acc {
     }
     case 'when':
     case 'after': {
-      checkLevel(acc.steps, stmt);
+      checkLevel(acc, stmt);
       const { level, ...rest } = stmt;
       acc.steps.push({ ...rest, level, reactions: [] });
       acc.current = acc.steps.length - 1;
       return acc;
     }
     case 'event': {
-      checkLevel(acc.steps, stmt);
+      checkLevel(acc, stmt);
       flushPending(acc);
       acc.steps.push({ ...stmt, hotspots: [], reactions: [] });
       acc.current = acc.steps.length - 1;
@@ -374,7 +375,7 @@ function collect(acc: Acc, stmt: Stmt): Acc {
     }
     case 'flow':
     case 'reaction': {
-      checkLevel(acc.steps, stmt);
+      checkLevel(acc, stmt);
       acc.errors.push(...acc.pending.filter((rm) => rm.level > stmt.level).map(dangling));
       const { level, ...rest } = stmt;
       acc.steps.push({

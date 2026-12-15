@@ -346,6 +346,9 @@ describe('parse', () => {
       lines('A: Do -> B', '  then C -> D, E', '    after 1 day', '      then F -> G'),
     ],
     [1, "'after' has no parent flow", lines('after 1 day', '  then B -> BDone')],
+    [3, "'then' has no parent flow", lines('A: Do -> Done', '== S ==', '  then B -> BDone')],
+    [3, "'after' has no parent flow", lines('A: Do -> Done', '== S ==', '  after 1 day', '    then B -> BDone')],
+    [4, "'then' has no parent flow", lines('== S ==', 'A: Do -> Done', '== T ==', '  then B -> BDone')],
     [2, "'after' has no reactions", lines('A: Do -> Done', '  after 1 day')],
     [
       2,
